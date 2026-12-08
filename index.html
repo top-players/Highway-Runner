@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>HIGHWAY RUNNER — Arcade Racing</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Main 3D WebGL Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Speed Lines Overlay (Nitro) -->
+  <div id="speedLines" class="speed-lines hidden"></div>
+
+  <!-- Screen Flash / Damage Vignette -->
+  <div id="screenFlash" class="screen-flash"></div>
+
+  <!-- Always-Visible 10-Minute Session Timer -->
+  <div id="globalSessionTimer" class="global-session-timer" title="Session Time Remaining">
+    <span class="pill-icon">&#9201;</span>
+    <span id="sessionTimerDisplay">10:00</span>
+    <span class="pill-label">LEFT</span>
+  </div>
+
+  <!-- =========================================================
+       MAIN MENU / 3D GARAGE SHOWROOM OVERLAY
+       ========================================================= -->
+  <div id="garageUI" class="ui-screen">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-badge">HR</div>
+        <div>
+          <h1 class="brand-title">HIGHWAY <span>RUNNER</span></h1>
+          <p class="brand-sub">ARCADE STREET &amp; CIRCUIT CHAMPIONSHIP</p>
+        </div>
+      </div>
+
+      <div class="top-stats">
+        <div class="stat-pill coins-pill" title="Race Coins">
+          <span class="pill-icon">&#9733;</span>
+          <span id="coinsDisplay">0</span>
+          <span class="pill-label">COINS</span>
+        </div>
+        <div class="stat-pill" title="Career Progress">
+          <span class="pill-icon">&#127942;</span>
+          <span id="cupsDisplay">0/5</span>
+          <span class="pill-label">CUPS</span>
+        </div>
+        <button id="btnAudioToggle" class="icon-btn" title="Toggle Sound &amp; Music">&#128266;</button>
+      </div>
+    </header>
+
+    <!-- Garage Left Panel: Car Selection & Customization -->
+    <aside class="garage-panel left-panel">
+      <div class="panel-header">
+        <h2>GARAGE</h2>
+        <span id="carIndexBadge" class="badge">1 / 6</span>
+      </div>
+
+      <div class="car-selector">
+        <button id="btnPrevCar" class="nav-arrow" aria-label="Previous Car">&#9664;</button>
+        <div class="car-title-wrap">
+          <div id="carName" class="car-name">STREET COUPE</div>
+          <div id="carClass" class="car-class">CLASS D • STARTER</div>
+        </div>
+        <button id="btnNextCar" class="nav-arrow" aria-label="Next Car">&#9654;</button>
+      </div>
+
+      <!-- Car Stats Bars -->
+      <div class="stats-grid">
+        <div class="stat-row">
+          <span>TOP SPEED</span>
+          <div class="bar-track"><div id="statSpeed" class="bar-fill"></div></div>
+          <span id="valSpeed" class="stat-num">60</span>
+        </div>
+        <div class="stat-row">
+          <span>ACCEL</span>
+          <div class="bar-track"><div id="statAccel" class="bar-fill"></div></div>
+          <span id="valAccel" class="stat-num">62</span>
+        </div>
+        <div class="stat-row">
+          <span>HANDLING</span>
+          <div class="bar-track"><div id="statHandling" class="bar-fill"></div></div>
+          <span id="valHandling" class="stat-num">65</span>
+        </div>
+        <div class="stat-row">
+          <span>NITRO</span>
+          <div class="bar-track"><div id="statNitro" class="bar-fill nitro"></div></div>
+          <span id="valNitro" class="stat-num">55</span>
+        </div>
+      </div>
+
+      <!-- Paint & Rim Color Pickers -->
+      <div class="custom-section">
+        <div class="custom-label">PAINT FINISH</div>
+        <div id="paintSwatches" class="swatch-row"></div>
+        <div class="custom-label">RIM FINISH</div>
+        <div id="rimSwatches" class="swatch-row"></div>
+      </div>
+
+      <!-- Upgrades -->
+      <div class="upgrades-section">
+        <div class="custom-label">PERFORMANCE UPGRADES</div>
+        <div class="upgrade-list">
+          <button class="upgrade-btn" data-upgrade="speed">
+            <span class="upg-name">ENGINE / SPEED <em id="upgSpeedLvl">LV 0/5</em></span>
+            <span id="upgSpeedCost" class="upg-cost">150 &#9733;</span>
+          </button>
+          <button class="upgrade-btn" data-upgrade="handling">
+            <span class="upg-name">TIRES / HANDLING <em id="upgHandlingLvl">LV 0/5</em></span>
+            <span id="upgHandlingCost" class="upg-cost">150 &#9733;</span>
+          </button>
+          <button class="upgrade-btn" data-upgrade="nitro">
+            <span class="upg-name">NITRO SYSTEM <em id="upgNitroLvl">LV 0/5</em></span>
+            <span id="upgNitroCost" class="upg-cost">150 &#9733;</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Unlock / Selected State -->
+      <div id="carUnlockBox" class="unlock-box hidden">
+        <div id="carUnlockDesc" class="unlock-desc">Win Career Cup #1 or buy for 500 coins</div>
+        <button id="btnBuyCar" class="btn-primary btn-gold">UNLOCK FOR 500 &#9733;</button>
+      </div>
+    </aside>
+
+    <!-- Garage Right Panel: Mode & Track Selection -->
+    <aside class="garage-panel right-panel">
+      <div class="panel-header">
+        <h2>RACE SETUP</h2>
+        <span class="badge accent">4 LEVELS</span>
+      </div>
+
+      <!-- Game Mode Tabs -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" data-mode="career">CAREER CUP</button>
+        <button class="mode-tab" data-mode="quick">QUICK RACE</button>
+        <button class="mode-tab" data-mode="timetrial">TIME TRIAL</button>
+      </div>
+      <div id="modeDesc" class="mode-desc">
+        Win podium finishes across all 5 championships to unlock tracks, cars, and bonus coins.
+      </div>
+
+      <!-- Track List -->
+      <div id="trackList" class="track-list"></div>
+
+      <!-- Track Details & Best Times -->
+      <div class="track-meta">
+        <div class="meta-item">
+          <span class="meta-lbl">BEST LAP</span>
+          <span id="trackBestLap" class="meta-val">--:--.--</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-lbl">BEST RACE</span>
+          <span id="trackBestRace" class="meta-val">--:--.--</span>
+        </div>
+        <div class="meta-item" id="medalBox">
+          <span class="meta-lbl">TRIAL TARGETS</span>
+          <span id="trackTargets" class="meta-val small">--</span>
+        </div>
+      </div>
+
+      <button id="btnStartRace" class="btn-start">
+        <span>START RACE</span>
+        <span class="start-arrow">&#9658;</span>
+      </button>
+    </aside>
+
+    <!-- Bottom Controls Hint -->
+    <footer class="garage-footer">
+      <div class="controls-hint">
+        <span><b>W / &#8593;</b> Accel</span>
+        <span><b>S / &#8595;</b> Slow</span>
+        <span><b>A / D or &#8592; / &#8594;</b> Switch Lane</span>
+        <span><b>SHIFT</b> Nitro</span>
+        <span><b>C</b> Camera</span>
+        <span><b>T</b> Top View</span>
+        <span><b>R</b> Reset</span>
+        <span><b>P</b> Pause</span>
+      </div>
+      <div class="drag-hint">Drag 3D car to rotate • Scroll to zoom</div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       IN-RACE HUD OVERLAY
+       ========================================================= -->
+  <div id="raceHUD" class="ui-screen hidden">
+    <!-- Top Left: Position, Lap & Lives -->
+    <div class="hud-top-left">
+      <div id="hudPosBox" class="hud-card pos-card">
+        <div class="hud-lbl">POS</div>
+        <div class="hud-pos-val"><span id="hudPos">1</span><small id="hudPosOrd">ST</small> <span class="hud-total">/ 11</span></div>
+      </div>
+      <div class="hud-card lap-card">
+        <div class="hud-lbl">LAP</div>
+        <div class="hud-lap-val"><span id="hudLap">1</span> <span class="hud-total" id="hudMaxLaps">/ 3</span></div>
+      </div>
+      <div class="hud-card lives-card">
+        <div class="hud-lbl">LIVES</div>
+        <div id="hudLives" class="hud-lives-val">&#9829; &#9829; &#9829; &#9829;</div>
+      </div>
+      <div class="hud-card timer-card">
+        <div class="timer-row"><span>TIME</span><b id="hudRaceTime">00:00.00</b></div>
+        <div class="timer-row"><span>LAP LEFT</span><b id="hudLapTime">50.00s</b></div>
+        <div class="timer-row best"><span>BEST</span><b id="hudBestLap">--:--.--</b></div>
+      </div>
+    </div>
+
+    <!-- Top Right: 2D Minimap & Quick Buttons -->
+    <div class="hud-top-right">
+      <div class="hud-actions">
+        <button id="btnHudCam" class="hud-mini-btn" title="Switch Camera (C)">CAM</button>
+        <button id="btnHudReset" class="hud-mini-btn" title="Reset to Track (R)">RST</button>
+        <button id="btnHudPause" class="hud-mini-btn" title="Pause (P)">||</button>
+      </div>
+      <div class="minimap-wrap">
+        <canvas id="minimapCanvas" width="164" height="164"></canvas>
+      </div>
+    </div>
+
+    <!-- Center Countdown / Drift / Wrong Way Banner -->
+    <div id="countdownBanner" class="countdown-banner hidden">3</div>
+    <div id="driftBadge" class="drift-badge hidden">
+      DRIFT <span id="driftPoints">+0</span>
+    </div>
+    <div id="wrongWayBanner" class="wrong-way hidden">WRONG WAY</div>
+    <div id="lapBanner" class="lap-banner hidden">FINAL LAP!</div>
+
+    <!-- Bottom Right (Desktop) / Bottom Center (Mobile): Speedometer, RPM & Nitro -->
+    <div id="hudGauges" class="hud-gauges">
+      <div class="nitro-wrap">
+        <div class="nitro-lbl">NITRO <span id="hudNitroPct">100%</span></div>
+        <div class="nitro-track"><div id="hudNitroBar" class="nitro-fill"></div></div>
+      </div>
+      <div class="rpm-track"><div id="hudRpmBar" class="rpm-fill"></div></div>
+      <div class="speed-readout">
+        <span id="hudSpeed">0</span>
+        <span class="speed-unit">KM/H</span>
+      </div>
+    </div>
+
+    <!-- Touch Controls (Auto-shown on touch devices) -->
+    <div id="touchControls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="tcLeft" class="tc-btn tc-steer" aria-label="Steer Left">&#9664;</button>
+        <button id="tcRight" class="tc-btn tc-steer" aria-label="Steer Right">&#9654;</button>
+      </div>
+      <div class="touch-right">
+        <button id="tcNitro" class="tc-btn tc-nitro" aria-label="Nitro">NITRO</button>
+        <div class="touch-pedals">
+          <button id="tcDrift" class="tc-btn tc-drift" aria-label="Slow Down">SLOW</button>
+          <button id="tcGas" class="tc-btn tc-gas" aria-label="Accelerate">ACCEL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PAUSE MODAL
+       ========================================================= -->
+  <div id="pauseModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2>PAUSED</h2>
+      <p id="pauseTrackName" class="modal-sub">Sunset Coast Highway</p>
+      <div class="modal-buttons">
+        <button id="btnResume" class="btn-primary">RESUME RACE</button>
+        <button id="btnRestart" class="btn-secondary">RESTART RACE</button>
+        <button id="btnToggleMusicPause" class="btn-secondary">MUSIC: ON</button>
+        <button id="btnQuitToGarage" class="btn-danger">EXIT TO GARAGE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       POST-RACE RESULTS MODAL
+       ========================================================= -->
+  <div id="resultsModal" class="modal-overlay hidden">
+    <div class="modal-card results-card">
+      <div id="resultsBadge" class="results-badge">1ST PLACE!</div>
+      <h2 id="resultsTitle">VICTORY</h2>
+      <p id="resultsSub" class="modal-sub">Sunset Coast Highway • Career Cup</p>
+
+      <div class="results-rewards">
+        <div class="reward-box">
+          <span>COINS EARNED</span>
+          <strong id="resCoins">+250 &#9733;</strong>
+        </div>
+        <div class="reward-box">
+          <span>TOTAL TIME</span>
+          <strong id="resTime">01:42.30</strong>
+        </div>
+        <div class="reward-box">
+          <span>BEST LAP</span>
+          <strong id="resBestLap">00:32.11</strong>
+        </div>
+      </div>
+
+      <div id="resUnlockNotice" class="unlock-notice hidden"></div>
+
+      <div id="resultsTable" class="results-table"></div>
+
+      <div class="modal-buttons row">
+        <button id="btnResultsRestart" class="btn-secondary">RACE AGAIN</button>
+        <button id="btnResultsNextLevel" class="btn-primary btn-gold hidden">NEXT LEVEL &#9658;</button>
+        <button id="btnResultsGarage" class="btn-primary">HOME SCREEN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       PASSCODE / SESSION LOCK MODAL (600s Timer)
+       ========================================================= -->
+  <div id="lockModal" class="modal-overlay">
+    <div class="modal-card">
+      <div id="lockBadge" class="results-badge">PASSCODE REQUIRED</div>
+      <h2 id="lockTitle">HIGHWAY RUNNER</h2>
+      <p id="lockSub" class="modal-sub">Enter passcode to unlock and start your 10-minute session.</p>
+      <div class="lock-form">
+        <input id="lockPasswordInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter passcode" autocomplete="off" />
+        <div id="lockError" class="lock-error hidden">Incorrect passcode. Try again.</div>
+        <button id="btnUnlockGame" class="btn-primary">UNLOCK GAME</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       RULES & CONTROLS SCREEN (Shown after Passcode Entry)
+       ========================================================= -->
+  <div id="rulesModal" class="modal-overlay hidden">
+    <div class="modal-card rules-card">
+      <div class="results-badge">WELCOME TO HIGHWAY RUNNER</div>
+      <h2>RULES &amp; CONTROLS</h2>
+      <p class="modal-sub">Review the controls and race rules before hitting the highway.</p>
+
+      <div class="rules-grid">
+        <div class="rules-box">
+          <h3>CONTROLS</h3>
+          <ul>
+            <li><b>W / &#8593;</b> Accelerate</li>
+            <li><b>S / &#8595;</b> Slow Down</li>
+            <li><b>A / D or &#8592; / &#8594;</b> Switch Lanes</li>
+            <li><b>SHIFT</b> Nitro Boost</li>
+            <li><b>C</b> Switch 3D Camera</li>
+            <li><b>T</b> Top-Down 3D View</li>
+            <li><b>R</b> Reset Car &nbsp;•&nbsp; <b>P</b> Pause</li>
+          </ul>
+        </div>
+        <div class="rules-box">
+          <h3>GAME RULES</h3>
+          <ul>
+            <li><b>4 Lives:</b> Crashing ahead or lane-switching into cars flips your car &amp; costs 1 life. Cars from behind never cost a life.</li>
+            <li><b>Career Cup:</b> 4 sequential levels, 5 laps each (50s/lap), 10 NPCs + traffic, 4 Extra Life pickups/lap, Top-5 coin prizes.</li>
+            <li><b>Quick Race:</b> All 4 levels unlocked! 12 lanes, 11 NPCs + 8 traffic cars, 2-min race—1st place wins <b>150 &#9733;</b>.</li>
+            <li><b>Session Lock:</b> Locks after 10 minutes (passcode required to restart from Level 1).</li>
+          </ul>
+        </div>
+      </div>
+
+      <button id="btnContinueToHome" class="btn-primary btn-gold">CONTINUE TO HOMEPAGE &#9658;</button>
+    </div>
+  </div>
+
+  <!-- Three.js UMD (works over HTTP/HTTPS and file://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/textures.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/cars.js"></script>
+  <script defer src="js/tracks.js"></script>
+  <script defer src="js/physics.js"></script>
+  <script defer src="js/hud.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

@@ -866,11 +866,11 @@
   }
 
   // =========================================================
-  // PASSCODE ENTRY & 10-MINUTE (600s) SESSION LOCK (CODE: 2405)
+  // 5-MINUTE (300s) SESSION LOCK (CODE: 2405)
   // =========================================================
-  const LOCK_DURATION = 600;
+  const LOCK_DURATION = 300;
   let sessionRemainingSec = LOCK_DURATION;
-  let sessionLocked = true; // Always require passcode 2405 before entering the game
+  let sessionLocked = false; // No lock at the beginning of the game
   let lockSaveAccum = 0;
 
   const lockModal = document.getElementById('lockModal');
@@ -898,13 +898,13 @@
     APEX.Audio.updateEngine(0, false, false);
     APEX.Audio.setDriftScreech(0);
     if (isTimeout) {
-      lockBadge.textContent = '10-MIN TIME LIMIT';
+      lockBadge.textContent = '5-MIN TIME LIMIT';
       lockTitle.textContent = 'GAME LOCKED';
-      lockSub.textContent = 'Your 10-minute session has ended. Enter passcode to restart from Level 1.';
+      lockSub.textContent = 'Your 5-minute session has ended. Enter passcode to restart from Level 1.';
     } else {
       lockBadge.textContent = 'PASSCODE REQUIRED';
       lockTitle.textContent = 'HIGHWAY RUNNER';
-      lockSub.textContent = 'Enter passcode to unlock and start your 10-minute session.';
+      lockSub.textContent = 'Enter passcode to unlock and start your 5-minute session.';
     }
     lockError.classList.add('hidden');
     lockInput.value = '';
@@ -944,7 +944,7 @@
     if (e.key === 'Enter') attemptUnlock();
   });
 
-  triggerSessionLock(false);
+  updateSessionTimerUI();
 
   // =========================================================
   // MAIN ANIMATION LOOP

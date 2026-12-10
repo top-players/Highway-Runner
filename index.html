@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>HIGHWAY RUNNER — Arcade Racing</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
+
 <body>
   <!-- Main 3D WebGL Canvas -->
   <canvas id="gameCanvas"></canvas>
@@ -17,10 +20,10 @@
   <!-- Screen Flash / Damage Vignette -->
   <div id="screenFlash" class="screen-flash"></div>
 
-  <!-- Always-Visible 10-Minute Session Timer -->
+  <!-- Always-Visible 5-Minute Session Timer -->
   <div id="globalSessionTimer" class="global-session-timer" title="Session Time Remaining">
     <span class="pill-icon">&#9201;</span>
-    <span id="sessionTimerDisplay">10:00</span>
+    <span id="sessionTimerDisplay">05:00</span>
     <span class="pill-label">LEFT</span>
   </div>
 
@@ -73,22 +76,30 @@
       <div class="stats-grid">
         <div class="stat-row">
           <span>TOP SPEED</span>
-          <div class="bar-track"><div id="statSpeed" class="bar-fill"></div></div>
+          <div class="bar-track">
+            <div id="statSpeed" class="bar-fill"></div>
+          </div>
           <span id="valSpeed" class="stat-num">60</span>
         </div>
         <div class="stat-row">
           <span>ACCEL</span>
-          <div class="bar-track"><div id="statAccel" class="bar-fill"></div></div>
+          <div class="bar-track">
+            <div id="statAccel" class="bar-fill"></div>
+          </div>
           <span id="valAccel" class="stat-num">62</span>
         </div>
         <div class="stat-row">
           <span>HANDLING</span>
-          <div class="bar-track"><div id="statHandling" class="bar-fill"></div></div>
+          <div class="bar-track">
+            <div id="statHandling" class="bar-fill"></div>
+          </div>
           <span id="valHandling" class="stat-num">65</span>
         </div>
         <div class="stat-row">
           <span>NITRO</span>
-          <div class="bar-track"><div id="statNitro" class="bar-fill nitro"></div></div>
+          <div class="bar-track">
+            <div id="statNitro" class="bar-fill nitro"></div>
+          </div>
           <span id="valNitro" class="stat-num">55</span>
         </div>
       </div>
@@ -193,7 +204,8 @@
     <div class="hud-top-left">
       <div id="hudPosBox" class="hud-card pos-card">
         <div class="hud-lbl">POS</div>
-        <div class="hud-pos-val"><span id="hudPos">1</span><small id="hudPosOrd">ST</small> <span class="hud-total">/ 11</span></div>
+        <div class="hud-pos-val"><span id="hudPos">1</span><small id="hudPosOrd">ST</small> <span class="hud-total">/
+            11</span></div>
       </div>
       <div class="hud-card lap-card">
         <div class="hud-lbl">LAP</div>
@@ -234,9 +246,13 @@
     <div id="hudGauges" class="hud-gauges">
       <div class="nitro-wrap">
         <div class="nitro-lbl">NITRO <span id="hudNitroPct">100%</span></div>
-        <div class="nitro-track"><div id="hudNitroBar" class="nitro-fill"></div></div>
+        <div class="nitro-track">
+          <div id="hudNitroBar" class="nitro-fill"></div>
+        </div>
       </div>
-      <div class="rpm-track"><div id="hudRpmBar" class="rpm-fill"></div></div>
+      <div class="rpm-track">
+        <div id="hudRpmBar" class="rpm-fill"></div>
+      </div>
       <div class="speed-readout">
         <span id="hudSpeed">0</span>
         <span class="speed-unit">KM/H</span>
@@ -312,15 +328,16 @@
   </div>
 
   <!-- =========================================================
-       PASSCODE / SESSION LOCK MODAL (600s Timer)
+       PASSCODE / SESSION LOCK MODAL (300s / 5-Min Timer)
        ========================================================= -->
-  <div id="lockModal" class="modal-overlay">
+  <div id="lockModal" class="modal-overlay hidden">
     <div class="modal-card">
-      <div id="lockBadge" class="results-badge">PASSCODE REQUIRED</div>
-      <h2 id="lockTitle">HIGHWAY RUNNER</h2>
-      <p id="lockSub" class="modal-sub">Enter passcode to unlock and start your 10-minute session.</p>
+      <div id="lockBadge" class="results-badge">5-MIN TIME LIMIT</div>
+      <h2 id="lockTitle">GAME LOCKED</h2>
+      <p id="lockSub" class="modal-sub">Your 5-minute session has ended. Enter passcode to restart from Level 1.</p>
       <div class="lock-form">
-        <input id="lockPasswordInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter passcode" autocomplete="off" />
+        <input id="lockPasswordInput" type="password" inputmode="numeric" maxlength="12" placeholder="Enter passcode"
+          autocomplete="off" />
         <div id="lockError" class="lock-error hidden">Incorrect passcode. Try again.</div>
         <button id="btnUnlockGame" class="btn-primary">UNLOCK GAME</button>
       </div>
@@ -352,10 +369,14 @@
         <div class="rules-box">
           <h3>GAME RULES</h3>
           <ul>
-            <li><b>4 Lives:</b> Crashing ahead or lane-switching into cars flips your car &amp; costs 1 life. Cars from behind never cost a life.</li>
-            <li><b>Career Cup:</b> 4 sequential levels, 5 laps each (50s/lap), 10 NPCs + traffic, 4 Extra Life pickups/lap, Top-5 coin prizes.</li>
-            <li><b>Quick Race:</b> All 4 levels unlocked! 12 lanes, 11 NPCs + 8 traffic cars, 2-min race—1st place wins <b>150 &#9733;</b>.</li>
-            <li><b>Session Lock:</b> Locks after 10 minutes (passcode required to restart from Level 1).</li>
+            <li><b>4 Lives:</b> Crashing ahead or lane-switching into cars flips your car &amp; costs 1 life. Cars from
+              behind never cost a life.</li>
+            <li><b>Career Cup:</b> 4 sequential levels, 5 laps each (50s/lap), 10 NPCs + traffic, 4 Extra Life
+              pickups/lap, Top-5 coin prizes.</li>
+            <li><b>Quick Race:</b> All 4 levels unlocked! 12 lanes, 11 NPCs + 8 traffic cars, 2-min race—1st place wins
+              <b>150 &#9733;</b>.
+            </li>
+            <li><b>Session Lock:</b> Locks after 5 minutes (passcode required to restart from Level 1).</li>
           </ul>
         </div>
       </div>
@@ -375,4 +396,5 @@
   <script defer src="js/hud.js"></script>
   <script defer src="js/main.js"></script>
 </body>
+
 </html>

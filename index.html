@@ -17,6 +17,38 @@
   <!-- Speed Lines Overlay (Nitro) -->
   <div id="speedLines" class="speed-lines hidden"></div>
 
+  <!-- Cockpit / Driver's Seat View Overlay (Camera Mode 3) -->
+  <div id="cockpitOverlay" class="cockpit-overlay hidden">
+    <!-- Top Rearview Mirror -->
+    <div id="cockpitMirror" class="cockpit-mirror">
+      <div class="mirror-label">REARVIEW MIRROR</div>
+      <canvas id="mirrorCanvas" width="240" height="76"></canvas>
+      <div id="mirrorDirtOverlay" class="mirror-dirt"></div>
+      <div id="mirrorCleanHint" class="mirror-clean-hint hidden">PRESS <b>0</b> TO CLEAN</div>
+    </div>
+
+    <!-- Bottom Dashboard & Steering Wheel -->
+    <div class="cockpit-dash">
+      <div class="dash-cluster">
+        <div class="dash-gauge">
+          <span id="cockpitSpeed">0</span>
+          <small>KM/H</small>
+        </div>
+        <div class="dash-rpm-wrap">
+          <div class="dash-rpm-bar"><div id="cockpitRpm" class="dash-rpm-fill"></div></div>
+          <div class="dash-gear">DRIVE • <span id="cockpitNitro">100%</span> NITRO</div>
+        </div>
+      </div>
+      <div id="cockpitWheel" class="cockpit-wheel">
+        <div class="wheel-rim"></div>
+        <div class="wheel-hub">HR</div>
+        <div class="wheel-spoke left"></div>
+        <div class="wheel-spoke right"></div>
+        <div class="wheel-spoke bottom"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- Screen Flash / Damage Vignette -->
   <div id="screenFlash" class="screen-flash"></div>
 
@@ -189,6 +221,7 @@
         <span><b>SHIFT</b> Nitro</span>
         <span><b>C</b> Camera</span>
         <span><b>T</b> Top View</span>
+        <span><b>0</b> Clean Mirror</span>
         <span><b>R</b> Reset</span>
         <span><b>P</b> Pause</span>
       </div>

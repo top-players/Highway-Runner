@@ -58,8 +58,21 @@
   let lastCountdownInt = 4;
   let maxLaps = 5;
   let lapTimeLimit = 50;
-  let cameraMode = 0; // 0: Chase, 1: Bumper/Hood, 2: Wide Cinematic
+  let cameraMode = 0; // 0: Chase, 1: Bumper, 2: Wide Cinematic, 3: Driver's Seat / Cockpit
   let topViewEnabled = false;
+  let mirrorDirt = 0;
+
+  const cockpitEl = {
+    overlay: document.getElementById('cockpitOverlay'),
+    wheel: document.getElementById('cockpitWheel'),
+    speed: document.getElementById('cockpitSpeed'),
+    rpm: document.getElementById('cockpitRpm'),
+    nitro: document.getElementById('cockpitNitro'),
+    mirrorCanvas: document.getElementById('mirrorCanvas'),
+    mirrorDirt: document.getElementById('mirrorDirtOverlay'),
+    mirrorHint: document.getElementById('mirrorCleanHint')
+  };
+  const mirrorCtx = cockpitEl.mirrorCanvas ? cockpitEl.mirrorCanvas.getContext('2d') : null;
   let camPosSmooth = new THREE.Vector3();
   let camLookSmooth = new THREE.Vector3();
   let prevPlayerLap = 1;
@@ -513,6 +526,8 @@
     countdownTimer = 3.2;
     lastCountdownInt = 4;
     prevPlayerLap = 1;
+    mirrorDirt = 0;
+    if (cockpitEl.overlay) cockpitEl.overlay.classList.add('hidden');
     currentScreen = 'countdown';
 
     // Snap camera behind player immediately
@@ -703,6 +718,7 @@
     currentScreen = 'garage';
     topViewEnabled = false;
     camera.up.set(0, 1, 0);
+    if (cockpitEl.overlay) cockpitEl.overlay.classList.add('hidden');
     APEX.Audio.updateEngine(0, false, false);
     APEX.Audio.setDriftScreech(0);
     ui.raceHUD.classList.add('hidden');
@@ -732,7 +748,7 @@
   // HUD & Modal Buttons
   document.getElementById('btnHudCam').onclick = () => {
     topViewEnabled = false;
-    cameraMode = (cameraMode + 1) % 3;
+    cameraMode = (cameraMode + 1) % 4;
   };
   document.getElementById('btnHudReset').onclick = () => {
     if (currentScreen === 'racing' && playerRacer && activeTrack) {
@@ -779,10 +795,14 @@
 
     if (k === 'c' && (currentScreen === 'racing' || currentScreen === 'countdown')) {
       topViewEnabled = false;
-      cameraMode = (cameraMode + 1) % 3;
+      cameraMode = (cameraMode + 1) % 4;
     }
     if (k === 't' && !e.repeat && (currentScreen === 'racing' || currentScreen === 'countdown')) {
       topViewEnabled = !topViewEnabled;
+    }
+    if (e.key === '0' && cameraMode === 3 && !topViewEnabled) {
+      mirrorDirt = 0;
+      APEX.Audio.playClick();
     }
     if (k === 'r' && currentScreen === 'racing' && playerRacer && activeTrack) {
       APEX.RacerController.resetToTrack(playerRacer, activeTrack, activeLaneCount);
@@ -829,24 +849,24 @@
         // Dynamic Chase Cam
         const desiredPos = playerRacer.pos.clone()
           .addScaledVector(fwd, -7.8 - speedNorm * 1.6)
-          .add(new THREE.Vector3(0, 3.25 + speedNorm * 0.3, 0));
+          .add(new THREE.Vector3(0, 3.6 + speedNorm * 0.3, 0));
         const desiredLook = playerRacer.pos.clone()
-          .addScaledVector(fwd, 9)
+          .addScaledVector(fwd, 11)
           .add(new THREE.Vector3(0, 1.1, 0));
         camPosSmooth.lerp(desiredPos, Math.min(1, 10 * dt));
         camLookSmooth.lerp(desiredLook, Math.min(1, 12 * dt));
       } else if (cameraMode === 1) {
-        // Bumper / Hood Cam
+        // Unobstructed Bumper Cam (front car body does not block road)
         targetFov += 6;
         const desiredPos = playerRacer.pos.clone()
-          .addScaledVector(fwd, 1.15)
-          .add(new THREE.Vector3(0, 1.18, 0));
+          .addScaledVector(fwd, 2.25)
+          .add(new THREE.Vector3(0, 1.38, 0));
         const desiredLook = playerRacer.pos.clone()
-          .addScaledVector(fwd, 18)
+          .addScaledVector(fwd, 24)
           .add(new THREE.Vector3(0, 1.0, 0));
         camPosSmooth.copy(desiredPos);
         camLookSmooth.copy(desiredLook);
-      } else {
+      } else if (cameraMode === 2) {
         // Wide Cinematic Cam
         const desiredPos = playerRacer.pos.clone()
           .addScaledVector(fwd, -12.5)
@@ -856,13 +876,113 @@
           .add(new THREE.Vector3(0, 1.0, 0));
         camPosSmooth.lerp(desiredPos, Math.min(1, 7 * dt));
         camLookSmooth.lerp(desiredLook, Math.min(1, 9 * dt));
+      } else {
+        // Mode 3: Driver's Seat / Cockpit View
+        targetFov += 5;
+        const desiredPos = playerRacer.pos.clone()
+          .addScaledVector(fwd, 2.1)
+          .add(new THREE.Vector3(0, 1.52, 0));
+        const desiredLook = playerRacer.pos.clone()
+          .addScaledVector(fwd, 25)
+          .add(new THREE.Vector3(0, 1.05, 0));
+        camPosSmooth.copy(desiredPos);
+        camLookSmooth.copy(desiredLook);
       }
     }
+
+    updateCockpitOverlay(dt, speedNorm);
 
     camera.fov += (targetFov - camera.fov) * Math.min(1, 8 * dt);
     camera.updateProjectionMatrix();
     camera.position.copy(camPosSmooth);
     camera.lookAt(camLookSmooth);
+  }
+
+  function updateCockpitOverlay(dt, speedNorm) {
+    if (!cockpitEl.overlay) return;
+    const isCockpit = cameraMode === 3 && !topViewEnabled && (currentScreen === 'racing' || currentScreen === 'countdown');
+    cockpitEl.overlay.classList.toggle('hidden', !isCockpit);
+    if (!isCockpit || !playerRacer || !activeTrack) return;
+
+    // Steering wheel rotation & dashboard gauges
+    const wheelDeg = -playerRacer.steerAngle * 145;
+    cockpitEl.wheel.style.transform = `rotate(${wheelDeg.toFixed(1)}deg)`;
+    cockpitEl.speed.textContent = Math.round(Math.abs(playerRacer.speed) * 3.6);
+    cockpitEl.rpm.style.width = Math.round(Math.min(1, speedNorm * 0.95 + (playerRacer.isBoosting ? 0.12 : 0)) * 100) + '%';
+    cockpitEl.nitro.textContent = Math.round(playerRacer.nitro) + '%';
+
+    // Accumulate environment-specific dirt on mirror ONLY in Driver's Seat view
+    if (currentScreen === 'racing') {
+      mirrorDirt = Math.min(1, mirrorDirt + 0.048 * dt);
+    }
+    const envClass = activeTrack.id === 'alpine' ? 'env-snow' : activeTrack.id === 'neon' ? 'env-smog' : 'env-dust';
+    cockpitEl.mirrorDirt.className = 'mirror-dirt ' + envClass;
+    cockpitEl.mirrorDirt.style.opacity = (mirrorDirt * 0.92).toFixed(2);
+    cockpitEl.mirrorHint.classList.toggle('hidden', mirrorDirt < 0.32);
+
+    // Draw live Rearview Mirror showing the road & cars behind the player
+    if (!mirrorCtx) return;
+    const w = cockpitEl.mirrorCanvas.width;
+    const h = cockpitEl.mirrorCanvas.height;
+    mirrorCtx.clearRect(0, 0, w, h);
+
+    // Sky & road background by track
+    const skyColors = { sunset: '#e07a5f', neon: '#080e24', alpine: '#87bce8', apex_circuit: '#0c152b' };
+    mirrorCtx.fillStyle = skyColors[activeTrack.id] || '#10182b';
+    mirrorCtx.fillRect(0, 0, w, h * 0.42);
+
+    mirrorCtx.fillStyle = '#222733';
+    mirrorCtx.beginPath();
+    mirrorCtx.moveTo(w * 0.34, h * 0.42);
+    mirrorCtx.lineTo(w * 0.66, h * 0.42);
+    mirrorCtx.lineTo(w, h);
+    mirrorCtx.lineTo(0, h);
+    mirrorCtx.closePath();
+    mirrorCtx.fill();
+
+    // Center dashed lane marker
+    mirrorCtx.strokeStyle = activeTrack.id === 'neon' ? '#00e5ff' : '#ffd000';
+    mirrorCtx.lineWidth = 2;
+    mirrorCtx.setLineDash([5, 5]);
+    mirrorCtx.beginPath();
+    mirrorCtx.moveTo(w * 0.5, h * 0.44);
+    mirrorCtx.lineTo(w * 0.5, h);
+    mirrorCtx.stroke();
+    mirrorCtx.setLineDash([]);
+
+    // Project cars behind player into the mirror
+    const smp = activeTrack.samples[playerRacer.sampleIndex];
+    const allBehind = [];
+    const checkCar = (pos, color) => {
+      const dx = pos.x - playerRacer.pos.x;
+      const dz = pos.z - playerRacer.pos.z;
+      const backDist = -(dx * smp.tangent.x + dz * smp.tangent.z);
+      if (backDist > 2 && backDist < 120) {
+        const latDiff = (dx * smp.right.x + dz * smp.right.z);
+        allBehind.push({ backDist, latDiff, color });
+      }
+    };
+    racers.forEach((r) => {
+      if (r !== playerRacer) checkCar(r.pos, '#ff3355');
+    });
+    APEX.TrafficManager.getTraffic().forEach((t) => {
+      checkCar(t.pos, '#ffd000');
+    });
+
+    allBehind.sort((a, b) => b.backDist - a.backDist);
+    allBehind.forEach((c) => {
+      const depth = 1 - c.backDist / 120;
+      const y = h * (0.44 + depth * 0.48);
+      const x = w * 0.5 - (c.latDiff / (activeTrack.roadWidth * 0.5)) * (w * 0.34) * (0.35 + depth * 0.65);
+      const cw = 8 + depth * 22;
+      const ch = 5 + depth * 12;
+      mirrorCtx.fillStyle = c.color;
+      mirrorCtx.fillRect(x - cw * 0.5, y - ch * 0.5, cw, ch);
+      // Headlights in mirror
+      mirrorCtx.fillStyle = '#ffffff';
+      mirrorCtx.fillRect(x - cw * 0.4, y - ch * 0.2, 3, 2);
+      mirrorCtx.fillRect(x + cw * 0.4 - 3, y - ch * 0.2, 3, 2);
+    });
   }
 
   // =========================================================

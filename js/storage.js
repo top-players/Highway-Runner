@@ -90,49 +90,37 @@ APEX.TRACKS = [
     id: 'sunset',
     name: 'Level 1: Sunset Coast',
     subtitle: 'Golden-hour cliffs, ocean & palms',
-    laps: 5,
-    lapTimeLimit: 50,
+    laps: 4,
+    lapTimeLimit: 70,
     trafficCount: 10,
     difficulty: 'LEVEL 1',
     rewardWin: 300,
-    trialTargets: { gold: 34, silver: 40, bronze: 47 },
+    trialTargets: { gold: 48, silver: 58, bronze: 68 },
     unlockCarId: 'rally'
   },
   {
     id: 'neon',
     name: 'Level 2: Neon Midnight',
     subtitle: 'Glowing skyscrapers & tight turns',
-    laps: 5,
-    lapTimeLimit: 50,
+    laps: 4,
+    lapTimeLimit: 70,
     trafficCount: 18,
     difficulty: 'LEVEL 2',
     rewardWin: 450,
-    trialTargets: { gold: 34, silver: 40, bronze: 47 },
+    trialTargets: { gold: 48, silver: 58, bronze: 68 },
     unlockCarId: 'drift'
   },
   {
     id: 'alpine',
     name: 'Level 3: Alpine Pass',
     subtitle: 'Snowy peaks, tunnels & hairpins',
-    laps: 5,
-    lapTimeLimit: 50,
+    laps: 4,
+    lapTimeLimit: 70,
     trafficCount: 22,
     difficulty: 'LEVEL 3',
     rewardWin: 600,
-    trialTargets: { gold: 35, silver: 42, bronze: 48 },
+    trialTargets: { gold: 50, silver: 60, bronze: 69 },
     unlockCarId: 'hyper'
-  },
-  {
-    id: 'apex_circuit',
-    name: 'Level 4: Grand Apex',
-    subtitle: 'Floodlit stadium, curbs & chicanes',
-    laps: 5,
-    lapTimeLimit: 50,
-    trafficCount: 26,
-    difficulty: 'LEVEL 4',
-    rewardWin: 850,
-    trialTargets: { gold: 34, silver: 40, bronze: 47 },
-    unlockCarId: 'apex'
   }
 ];
 

@@ -56,8 +56,8 @@
   let raceTime = 0;
   let countdownTimer = 0;
   let lastCountdownInt = 4;
-  let maxLaps = 5;
-  let lapTimeLimit = 50;
+  let maxLaps = 4;
+  let lapTimeLimit = 70;
   let cameraMode = 0; // 0: Chase, 1: Bumper, 2: Wide Cinematic, 3: Driver's Seat / Cockpit
   let topViewEnabled = false;
   let mirrorDirt = 0;
@@ -216,7 +216,7 @@
 
     ui.coins.textContent = st.coins;
     const winsCount = Object.keys(st.careerWins).length;
-    ui.cups.textContent = winsCount + '/4';
+    ui.cups.textContent = winsCount + '/3';
 
     ui.carIdx.textContent = (carIdx + 1) + ' / ' + APEX.CARS.length;
     ui.carName.textContent = car.name.toUpperCase();
@@ -301,9 +301,9 @@
       t.classList.toggle('active', t.dataset.mode === st.selectedMode);
     });
     const modeDescriptions = {
-      career: 'Play sequentially from Level 1 to Level 4 (5 laps, 50s/lap) against 10 rivals.',
-      quick: 'All 4 levels unlocked! Pick any level for a 1-lap, 2-minute race across 12 lanes against 11 NPCs + extra traffic.',
-      timetrial: 'All 4 levels unlocked! Solo 5-lap run against the 50s/lap clock.'
+      career: 'Play sequentially from Level 1 to Level 3 (4 laps, ~70s/lap) against 10 rivals.',
+      quick: 'All 3 levels unlocked! Pick any level for a 1-lap, 2-minute race across 12 lanes against 11 NPCs + extra traffic.',
+      timetrial: 'All 3 levels unlocked! Solo 4-lap run against the 70s/lap clock.'
     };
     ui.modeDesc.textContent = modeDescriptions[st.selectedMode];
 
@@ -443,7 +443,7 @@
     const st = APEX.Storage.getState();
     const trackDef = APEX.TRACKS.find((t) => t.id === st.selectedTrackId) || APEX.TRACKS[0];
     maxLaps = st.selectedMode === 'quick' ? 1 : trackDef.laps;
-    lapTimeLimit = st.selectedMode === 'quick' ? 120 : (trackDef.lapTimeLimit || 50);
+    lapTimeLimit = st.selectedMode === 'quick' ? 120 : (trackDef.lapTimeLimit || 70);
     activeLaneCount = st.selectedMode === 'quick' ? 12 : 4;
 
     raceScene = new THREE.Scene();

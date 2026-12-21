@@ -100,7 +100,7 @@ APEX.HUD = (function () {
     return 'TH';
   }
 
-  function update(player, racers, track, rank, raceTime, maxLaps, mode, lapTimeLimit = 50) {
+  function update(player, racers, track, rank, raceTime, maxLaps, mode, lapTimeLimit = 70) {
     const kmh = Math.round(Math.abs(player.speed) * 3.6);
     el.speed.textContent = kmh;
 

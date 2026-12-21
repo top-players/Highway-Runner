@@ -152,10 +152,10 @@ APEX.RacerController = (function () {
       : APEX.Storage.getCar(opts.carId).stats;
 
     // Convert 0..100 stats to physical units (m/s)
-    // NPCs run at a moderate, fair pace compared to the player
-    const maxSpeed = opts.isPlayer ? (48 + stats.speed * 0.27) : (40 + stats.speed * 0.14);
-    const minCruiseSpeed = 22;
-    const baseCruiseSpeed = 34;
+    // Moderate cruise (~22 m/s) completes a ~1540m lap in ~70s; Nitro completes it sooner
+    const maxSpeed = opts.isPlayer ? (30 + stats.speed * 0.14) : (24 + stats.speed * 0.10);
+    const minCruiseSpeed = 16;
+    const baseCruiseSpeed = 22;
     const accelRate = 22 + stats.accel * 0.26;
     const turnRate = 1.65 + stats.handling * 0.011;
     const nitroCap = 100;
@@ -351,8 +351,8 @@ APEX.RacerController = (function () {
         racer.nitro = Math.min(100, racer.nitro + 4.5 * dt);
       }
 
-      const boostSpeedMult = racer.isBoosting ? 1.28 : 1.0;
-      const boostAccelMult = racer.isBoosting ? 1.48 : 1.0;
+      const boostSpeedMult = racer.isBoosting ? 1.36 : 1.0;
+      const boostAccelMult = racer.isBoosting ? 1.6 : 1.0;
       const effectiveMaxSpeed = racer.maxSpeed * boostSpeedMult;
 
       if (accelHeld || racer.isBoosting) {

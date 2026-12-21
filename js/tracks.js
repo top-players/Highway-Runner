@@ -110,8 +110,8 @@ APEX.TrackBuilder = (function () {
     const sun = new THREE.DirectionalLight(def.sunColor, def.sunIntensity);
     sun.position.set(120, 180, 90);
     sun.castShadow = true;
-    sun.shadow.mapSize.width = 2048;
-    sun.shadow.mapSize.height = 2048;
+    sun.shadow.mapSize.width = 1024;
+    sun.shadow.mapSize.height = 1024;
     sun.shadow.camera.near = 20;
     sun.shadow.camera.far = 550;
     const d = 240;

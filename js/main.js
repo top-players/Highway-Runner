@@ -4,7 +4,7 @@
 (function () {
   const canvas = document.getElementById('gameCanvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -892,8 +892,10 @@
 
     updateCockpitOverlay(dt, speedNorm);
 
-    camera.fov += (targetFov - camera.fov) * Math.min(1, 8 * dt);
-    camera.updateProjectionMatrix();
+    if (Math.abs(targetFov - camera.fov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, 8 * dt);
+      camera.updateProjectionMatrix();
+    }
     camera.position.copy(camPosSmooth);
     camera.lookAt(camLookSmooth);
   }
